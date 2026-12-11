@@ -1,342 +1,3159 @@
-openapi: 3.1.0
-servers:
-  - url: https://api.plantstore.dev/v3
-    description: Demo server
+openapi: 3.0.0
 info:
-  description: |
-    This is a sample Plant Store Server based on the OpenAPI 3.1 specification. It provides a comprehensive set of endpoints for managing plants, orders, and user authentication.
-    
-    ### Key Features
-    - **Rich API Documentation**: Includes detailed examples and schema definitions.
-    - **Search Functionality**: Search for plants by tags or status.
-    - **User-Friendly Endpoints**: Login, logout, and retrieve user information.
-    - **Error Handling**: Clear and consistent error responses.
-    
-    ### Developer Notes
-    - Use `api_key` for store endpoints requiring authorization.
-    - OAuth2 flow is available for plant-specific operations.
-    
-  version: 1.0.18
-  title: Swagger Plant Store - OpenAPI 3.1
-  termsOfService: "http://buildwithfern.com/tos/"
-  contact:
-    name: Plant Store API Support
-    url: https://support.plantstore.dev
-    email: support@buildwithfern.com
-  license:
-    name: Apache 2.0
-    url: "http://www.apache.org/licenses/LICENSE-2.0.html"
-tags:
-  - name: plant
-    description: Everything about your Plants
-    externalDocs:
-      description: Plant API Documentation
-      url: https://docs.plantstore.dev/plants
-  - name: store
-    description: Access to Plantstore orders
-    externalDocs:
-      description: Order Management Guide
-      url: https://docs.plantstore.dev/orders
-  - name: user
-    description: Operations about user
-    externalDocs:
-      description: User Management API
-      url: https://docs.plantstore.dev/users
+  title: item
+  version: 1.0.0
+  description: ''
+servers:
+  - url: '{{device}}'
+  - url: '{{device}}dynamic'
+  - url: http://172.29.230.82:15100
+  - url: '{device}'
+  - url: '{{trend}}'
+  - url: http://172.30.102.89:8800
+  - url: http://172.30.102.92:9200
+  - url: '{{device}}device'
+  - url: '{{device}}running'
+  - url: http://172.29.231.193:9200
+  - url: '{{es}}new_retrieval_index'
+  - url: '{{knowledge}}file'
+  - url: http://172.29.233.184:25701
+  - url: '{{device}}turn'
+  - url: '{{device}}alarm'
+  - url: https://qianfan.baidubce.com
+  - url: https://api.wsa.cloud.tencent.com
+  - url: https://api.bocha.cn
+  - url: https://cloud-iqs.aliyuncs.com
+  - url: '{{chat}}botChat'
 paths:
-  /plant:
+  /running/analyzeRunningData:
     post:
-      tags:
-        - plant
-      summary: Add a new plant to the store
-      operationId: addPlant
-      requestBody:
-        description: Details of the plant to add
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/Plant"
-            examples:
-              example1:
-                summary: Add a Fern Plant
-                value:
-                  name: "Fern"
-                  category: "Indoor"
-                  tags: ["green", "leafy"]
-                  status: "available"
-      responses:
-        "200":
-          description: Plant successfully added
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PlantResponse"
-              examples:
-                exampleResponse:
-                  summary: Successful Plant Addition
-                  value:
-                    id: 101
-                    name: "Fern"
-                    status: "available"
-                    tags: ["green", "leafy"]
-        "405":
-          description: Invalid input
-    put:
-      tags:
-        - plant
-      summary: Update an existing plant
-      operationId: updatePlant
-      requestBody:
-        description: Updated details of the plant
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/Plant"
-            examples:
-              example1:
-                summary: Update plant status
-                value:
-                  name: "Fern"
-                  category: "Indoor"
-                  tags: ["green", "leafy"]
-                  status: "sold"
-      responses:
-        "200":
-          description: Plant successfully updated
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PlantResponse"
-              examples:
-                exampleResponse:
-                  summary: Successful Plant Update
-                  value:
-                    id: 101
-                    name: "Fern"
-                    status: "sold"
-                    tags: ["green", "leafy"]
-        "400":
-          description: Invalid ID supplied
-        "404":
-          description: Plant not found
-  /plant/search/status:
-    get:
-      tags:
-        - plant
-      summary: Search plants by status
-      description: Filter plants based on their current status.
-      operationId: searchPlantsByStatus
+      summary: 诊断过程指定测点运行数据重新解读
       parameters:
-        - name: status
+        - name: id
           in: query
-          description: The status of plants to search for.
-          required: false
-          schema:
-            type: string
-            enum: [available, pending, sold]
-      responses:
-        "200":
-          description: List of plants matching the status filter
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/PlantResponse"
-              examples:
-                exampleResponse:
-                  summary: Plants with status available
-                  value:
-                    - id: 101
-                      name: "Fern"
-                      status: "available"
-                      tags: ["green", "leafy"]
-                    - id: 102
-                      name: "Palm"
-                      status: "available"
-                      tags: ["tropical"]
-  /plant/search/tags:
-    get:
-      tags:
-        - plant
-      summary: Search plants by tags
-      description: Filter plants based on associated tags.
-      operationId: searchPlantsByTags
-      parameters:
-        - name: tags
-          in: query
-          description: Tags to filter plants (comma-separated).
-          schema:
-            type: array
-            items:
-              type: string
-      responses:
-        "200":
-          description: List of plants matching the tags filter
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/PlantResponse"
-              examples:
-                exampleResponse:
-                  summary: Plants filtered by tags
-                  value:
-                    - id: 101
-                      name: "Fern"
-                      status: "available"
-                      tags: ["green", "leafy"]
-                    - id: 103
-                      name: "Cactus"
-                      status: "available"
-                      tags: ["spiky", "desert"]
-  /plant/{plantId}:
-    get:
-      tags:
-        - plant
-      summary: Find plant by ID
-      description: Retrieve a plant's details by its ID.
-      operationId: getPlantById
-      parameters:
-        - name: plantId
-          in: path
-          description: ID of the plant to retrieve
-          required: true
           schema:
             type: integer
-      responses:
-        "200":
-          description: Details of the requested plant
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PlantResponse"
-              examples:
-                exampleResponse:
-                  summary: Plant details
-                  value:
-                    id: 101
-                    name: "Fern"
-                    status: "available"
-                    tags: ["green", "leafy"]
-  /user/auth/login:
-    get:
+          example: 81790
+      responses: {}
       tags:
-        - user
-      summary: Logs user into the system
-      operationId: loginUser
+        - 大唐云南类脑
+        - device
+        - 运行数据
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: integer
+                startTime:
+                  type: string
+                endTime:
+                  type: string
+            example:
+              id: 81790
+              startTime: '2025-12-11 15:46:23'
+              endTime: '2025-12-11 15:59:23'
+  /running/getPointAnalyzeResult:
+    get:
+      summary: 解读结果刷新
       parameters:
-        - name: username
+        - name: id
           in: query
-          description: The username for login
+          schema:
+            type: integer
+          example: 81790
+        - name: artisan-token
+          in: header
           schema:
             type: string
-        - name: password
-          in: query
-          description: The password for login
+          example: >-
+            b0a5a3964ba3d3bf1728c31ef800c175|WEB|3b3632eac5504baba8d82b2aceb91451
+        - name: artisan-source
+          in: header
           schema:
             type: string
+          example: WEB
+      responses: {}
+      tags:
+        - 大唐云南类脑
+        - device
+        - 运行数据
+  /data/create:
+    post:
+      summary: 新增数据
+      responses: {}
+      tags:
+        - 大唐云南类脑
+        - device
+        - 通用接口
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bizCode:
+                  type: string
+                payload:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    deviceModel:
+                      type: string
+                    deviceModelId:
+                      type: string
+                    parentComponent:
+                      type: string
+                      format: utc-millisec
+                    path:
+                      type: string
+            example:
+              bizCode: component
+              payload:
+                name: 一级部件
+                deviceModel: MySE6.25
+                deviceModelId: 68d354439a4c654012f10d6f
+                parentComponent: '0'
+                path: /0/
+  /data/listByBizCode:
+    post:
+      summary: 列表查询
+      responses: {}
+      tags:
+        - 大唐云南类脑
+        - device
+        - 通用接口
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bizCode:
+                  type: string
+                filters:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    deviceModel:
+                      type: string
+                    deviceModelId:
+                      type: string
+                    parentComponent:
+                      type: string
+                      format: utc-millisec
+                    path:
+                      type: string
+            example:
+              bizCode: component
+              filters:
+                name: 一级部件
+                deviceModel: MySE4.0
+                deviceModelId: 68d354439a4c654012f10d6e
+                parentComponent: '0'
+                path: /0/
+  /analyse_trend:
+    post:
+      summary: 算法解读
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            b0a5a3964ba3d3bf1728c31ef800c175|WEB|49ad4856a191483fa149927e705a2d99
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+      responses: {}
+      tags:
+        - 大唐云南类脑
+        - device
+        - 通用接口
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fault_timestamp:
+                  type: string
+                before_sec:
+                  type: integer
+                after_sec:
+                  type: integer
+                origin_sequences:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    values:
+                      type: array
+                      items:
+                        type: integer
+                    timestamps:
+                      type: array
+                      items:
+                        type: string
+                relationship_calc:
+                  type: array
+                  items: {}
+            example:
+              fault_timestamp: '2025-12-11 15:11:54'
+              before_sec: 10
+              after_sec: 10
+              origin_sequences:
+                name: 变桨角度
+                values:
+                  - 1
+                  - 2
+                  - 3
+                timestamps:
+                  - '2025-12-11 15:11:44'
+                  - '2025-12-11 15:11:54'
+                  - '2025-12-11 15:12:04'
+              relationship_calc: []
+  /dynamic/data/listAllByBizCode:
+    get:
+      summary: 设备机型下拉框
+      parameters:
+        - name: bizCode
+          in: query
+          schema:
+            type: string
+          example: device_model1
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            b0a5a3964ba3d3bf1728c31ef800c175|WEB|3b3632eac5504baba8d82b2aceb91451
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
       responses:
-        "200":
-          description: Successful login
+        '200':
+          description: 设备机型下拉框
           headers:
-            Set-Cookie:
-              description: Session token for user authentication
+            Server:
               schema:
                 type: string
+              example: nginx/1.27.4
+            Date:
+              schema:
+                type: string
+              example: Wed, 02 Dec 2026 07:45:25 GMT
+            Transfer-Encoding:
+              schema:
+                type: string
+              example: chunked
+            Connection:
+              schema:
+                type: string
+              example: keep-alive
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/UserAuthResponse"
-              examples:
-                exampleResponse:
-                  summary: Successful login response
-                  value:
-                    token: "abc123token"
-                    expiresIn: 3600
-  /user/auth/logout:
-    get:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                        type:
+                          nullable: true
+                  requestId:
+                    type: string
+              example:
+                success: true
+                data:
+                  - id: 692e86425a8165402426ad70
+                    name: MySE1.0
+                    type: null
+                  - id: 69256cca0d94d86031c1301f
+                    name: MySC1.0
+                    type: null
+                  - id: 691eca7e8eb25769be830ee7
+                    name: 未知
+                    type: null
+                  - id: 68d354439a4c654012f10d6f
+                    name: MySE6.25
+                    type: null
+                  - id: 68d354439a4c654012f10d6e
+                    name: MySE4.0
+                    type: null
+                requestId: 737f57fd8013420aa4f126f707344bbb
       tags:
-        - user
-      summary: Logs out current logged-in user session
-      operationId: logoutUser
-      responses:
-        default:
-          description: Successful logout
-  /user/{username}:
-    get:
-      tags:
-        - user
-      summary: Get user by username
-      description: Retrieve user details using their username.
-      operationId: getUserByName
+        - 大唐云南类脑
+        - device
+        - 部件管理
+  /dynamic/data/page:
+    post:
+      summary: 部件分页查询
       parameters:
-        - name: username
-          in: path
-          description: Username of the user to retrieve
-          required: true
+        - name: artisan-token
+          in: header
           schema:
             type: string
+          example: >-
+            b0a5a3964ba3d3bf1728c31ef800c175|WEB|3b3632eac5504baba8d82b2aceb91451
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
       responses:
-        "200":
-          description: User details retrieved successfully
+        '200':
+          description: 部件分页查询
+          headers:
+            Server:
+              schema:
+                type: string
+              example: nginx/1.27.4
+            Date:
+              schema:
+                type: string
+              example: Wed, 02 Dec 2026 07:45:51 GMT
+            Transfer-Encoding:
+              schema:
+                type: string
+              example: chunked
+            Connection:
+              schema:
+                type: string
+              example: keep-alive
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/User"
-              examples:
-                exampleResponse:
-                  summary: User details response
-                  value:
-                    id: 1
-                    username: "john_doe"
-                    email: "john@example.com"
-components:
-  schemas:
-    Plant:
-      type: object
-      properties:
-        name:
-          type: string
-        category:
-          type: string
-        tags:
-          type: array
-          items:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      current:
+                        type: integer
+                      total:
+                        type: integer
+                      hitCount:
+                        type: boolean
+                      pages:
+                        type: integer
+                      optimizeCountSql:
+                        type: boolean
+                      size:
+                        type: integer
+                      records:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            createUserId:
+                              type: string
+                            updateUserId:
+                              type: string
+                            bizCode:
+                              type: string
+                            updateUserName:
+                              type: string
+                            createUserName:
+                              type: string
+                            updateTime:
+                              type: integer
+                            createTime:
+                              type: integer
+                            schemaId:
+                              type: string
+                            name:
+                              type: string
+                            deviceModelId:
+                              type: string
+                            deviceModel:
+                              type: string
+                            _id:
+                              type: object
+                              properties:
+                                date:
+                                  type: integer
+                                timestamp:
+                                  type: integer
+                            id:
+                              type: string
+                            hasPendingFeedback:
+                              type: string
+                      searchCount:
+                        type: boolean
+                      orders:
+                        type: array
+                        items: {}
+                      params:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            name:
+                              type: string
+                            label:
+                              type: string
+                            type:
+                              type: string
+                            selectBizCode:
+                              nullable: true
+                            isCondition:
+                              type: boolean
+                            required:
+                              type: boolean
+                            sorted:
+                              type: integer
+                            inputType:
+                              type: integer
+                  requestId:
+                    type: string
+              example:
+                success: true
+                data:
+                  current: 1
+                  total: 4
+                  hitCount: false
+                  pages: 1
+                  optimizeCountSql: true
+                  size: 5
+                  records:
+                    - createUserId: b0a5a3964ba3d3bf1728c31ef800c175
+                      updateUserId: b0a5a3964ba3d3bf1728c31ef800c175
+                      bizCode: component
+                      updateUserName: 云南类脑用户
+                      createUserName: 云南类脑用户
+                      updateTime: 1796193940768
+                      createTime: 1796193940768
+                      schemaId: 6a73fb7549afeb6f670744e1
+                      name: 二级部件6
+                      deviceModelId: 68d354439a4c654012f10d6f
+                      deviceModel: MySE6.25
+                      _id:
+                        date: 1796193940000
+                        timestamp: 1796193940
+                      id: 6b0fbe946ea7ab55f5d493f4
+                      hasPendingFeedback: 否
+                    - createUserId: b0a5a3964ba3d3bf1728c31ef800c175
+                      updateUserId: b0a5a3964ba3d3bf1728c31ef800c175
+                      bizCode: component
+                      updateUserName: 云南类脑用户
+                      updateTime: 1796175570441
+                      createUserName: 云南类脑用户
+                      createTime: 1796175570441
+                      schemaId: 6a73fb7549afeb6f670744e1
+                      name: 部件3
+                      deviceModelId: 68d354439a4c654012f10d6f
+                      deviceModel: MySE6.25
+                      _id:
+                        date: 1796175570000
+                        timestamp: 1796175570
+                      id: 6b0f76d298912d407c1e834a
+                      hasPendingFeedback: 否
+                    - createUserId: b0a5a3964ba3d3bf1728c31ef800c175
+                      updateUserId: b0a5a3964ba3d3bf1728c31ef800c175
+                      bizCode: component
+                      updateUserName: 云南类脑用户
+                      updateTime: 1796175814954
+                      createUserName: 云南类脑用户
+                      createTime: 1796175487299
+                      schemaId: 6a73fb7549afeb6f670744e1
+                      name: 部件2
+                      deviceModelId: 68d354439a4c654012f10d6f
+                      deviceModel: MySE6.25
+                      _id:
+                        date: 1796175487000
+                        timestamp: 1796175487
+                      id: 6b0f767f98912d407c1e8349
+                      hasPendingFeedback: 否
+                    - createUserId: b0a5a3964ba3d3bf1728c31ef800c175
+                      updateUserId: b0a5a3964ba3d3bf1728c31ef800c175
+                      bizCode: component
+                      updateUserName: 云南类脑用户
+                      updateTime: 1796110717874
+                      createUserName: 云南类脑用户
+                      createTime: 1796110717874
+                      schemaId: 6a73fb7549afeb6f670744e1
+                      name: 部件1
+                      deviceModelId: 68d354439a4c654012f10d6f
+                      deviceModel: MySE6.25
+                      _id:
+                        date: 1796110717000
+                        timestamp: 1796110717
+                      id: 6b0e797d9ec3734e2b67586c
+                      hasPendingFeedback: 否
+                  searchCount: true
+                  orders: []
+                  params:
+                    - name: deviceModel
+                      label: 设备型号
+                      type: string
+                      selectBizCode: null
+                      isCondition: false
+                      required: true
+                      sorted: 0
+                      inputType: 0
+                    - name: deviceModelId
+                      label: 设备型号id
+                      type: string
+                      selectBizCode: null
+                      isCondition: false
+                      required: true
+                      sorted: 1
+                      inputType: 0
+                    - name: name
+                      label: 部件名称
+                      type: string
+                      selectBizCode: null
+                      isCondition: false
+                      required: true
+                      sorted: 3
+                      inputType: 0
+                    - name: updateUserName
+                      label: 更新人
+                      type: string
+                      selectBizCode: null
+                      isCondition: false
+                      required: false
+                      sorted: 4
+                      inputType: 0
+                    - name: updateTime
+                      label: 更新时间
+                      type: string
+                      selectBizCode: null
+                      isCondition: false
+                      required: false
+                      sorted: 5
+                      inputType: 0
+                requestId: 247306d2fec444d781aac4f12a1440ba
+      tags:
+        - 大唐云南类脑
+        - device
+        - 部件管理
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bizCode:
+                  type: string
+                filters:
+                  type: object
+                  properties:
+                    deviceModelId:
+                      type: string
+                    name:
+                      type: string
+                pageIndex:
+                  type: integer
+                pageSize:
+                  type: integer
+            example:
+              bizCode: component
+              filters:
+                deviceModelId: 68d354439a4c654012f10d6f
+                name: ''
+              pageIndex: 1
+              pageSize: 5
+  /ynln/component/save:
+    post:
+      summary: 新增或更新部件
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
             type: string
-        status:
-          type: string
-          enum: [available, pending, sold]
-    PlantResponse:
-      type: object
-      properties:
-        id:
-          type: integer
-        name:
-          type: string
-        status:
-          type: string
-        tags:
-          type: array
-          items:
+          example: >-
+            b0a5a3964ba3d3bf1728c31ef800c175|WEB|3b3632eac5504baba8d82b2aceb91451
+        - name: artisan-source
+          in: header
+          schema:
             type: string
-    UserAuthResponse:
-      type: object
-      properties:
-        token:
-          type: string
-          description: Authentication token
-        expiresIn:
-          type: integer
-          description: Token expiration time in seconds
-    User:
-      type: object
-      properties:
-        id:
-          type: integer
-        username:
-          type: string
-        email:
-          type: string
+          example: WEB
+      responses:
+        '200':
+          description: 新增或更新部件
+          headers:
+            Server:
+              schema:
+                type: string
+              example: nginx/1.27.4
+            Date:
+              schema:
+                type: string
+              example: Wed, 02 Dec 2026 06:45:40 GMT
+            Transfer-Encoding:
+              schema:
+                type: string
+              example: chunked
+            Connection:
+              schema:
+                type: string
+              example: keep-alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: boolean
+              example:
+                success: true
+                data: true
+      tags:
+        - 大唐云南类脑
+        - device
+        - 部件管理
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                bizCode:
+                  type: string
+                payload:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    deviceModel:
+                      type: string
+                    deviceModelId:
+                      type: string
+            example:
+              id: ''
+              bizCode: component
+              payload:
+                name: 二级部件6
+                deviceModel: MySE6.25
+                deviceModelId: 68d354439a4c654012f10d6f
+  /dynamic/data/deleteById:
+    get:
+      summary: 删除部件
+      parameters:
+        - name: bizCode
+          in: query
+          schema:
+            type: string
+          example: component
+        - name: id
+          in: query
+          schema:
+            type: string
+          example: 6b0e78ee9ec3734e2b67586b
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            b0a5a3964ba3d3bf1728c31ef800c175|WEB|3b3632eac5504baba8d82b2aceb91451
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+      responses:
+        '200':
+          description: 删除部件
+          headers:
+            Server:
+              schema:
+                type: string
+              example: nginx/1.27.4
+            Date:
+              schema:
+                type: string
+              example: Wed, 02 Dec 2026 07:50:32 GMT
+            Transfer-Encoding:
+              schema:
+                type: string
+              example: chunked
+            Connection:
+              schema:
+                type: string
+              example: keep-alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: boolean
+                  requestId:
+                    type: string
+              example:
+                success: true
+                data: true
+                requestId: 9367ae675a10414e9540af200dd81a04
+      tags:
+        - 大唐云南类脑
+        - device
+        - 部件管理
+  /dynamic/data/listNameByBizCode:
+    post:
+      summary: 部件下拉框
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            b0a5a3964ba3d3bf1728c31ef800c175|WEB|3b3632eac5504baba8d82b2aceb91451
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+      responses:
+        '200':
+          description: 部件下拉框
+          headers:
+            Server:
+              schema:
+                type: string
+              example: nginx/1.27.4
+            Date:
+              schema:
+                type: string
+              example: Wed, 02 Dec 2026 09:15:24 GMT
+            Transfer-Encoding:
+              schema:
+                type: string
+              example: chunked
+            Connection:
+              schema:
+                type: string
+              example: keep-alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                        type:
+                          nullable: true
+                  requestId:
+                    type: string
+              example:
+                success: true
+                data:
+                  - id: 6b0fbe946ea7ab55f5d493f4
+                    name: 二级部件6
+                    type: null
+                  - id: 6b0f76d298912d407c1e834a
+                    name: 部件3
+                    type: null
+                  - id: 6b0f767f98912d407c1e8349
+                    name: 部件2
+                    type: null
+                  - id: 6b0e797d9ec3734e2b67586c
+                    name: 部件1
+                    type: null
+                requestId: a8bb11aca99e4a11889270889d0dfa07
+      tags:
+        - 大唐云南类脑
+        - device
+        - 部件管理
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bizCode:
+                  type: string
+                filters:
+                  type: object
+                  properties:
+                    deviceModelId:
+                      type: string
+            example:
+              bizCode: component
+              filters:
+                deviceModelId: 68d354439a4c654012f10d6f
+  /data/importFaultTreeExcel:
+    post:
+      summary: 故障树导入
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            b0a5a3964ba3d3bf1728c31ef800c175|WEB|74d3852a3c83422990b94cfef672a64a
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+      responses: {}
+      tags:
+        - 大唐云南类脑
+        - device
+        - 故障树
+  /data/exportFaultTreeExcelTemplate:
+    get:
+      summary: 故障树模板下载
+      responses: {}
+      tags:
+        - 大唐云南类脑
+        - device
+        - 故障树
+  /ynln/refresh/refreshAlarmFaultTreeIds:
+    post:
+      summary: 刷新异常关联故障树
+      responses: {}
+      tags:
+        - 大唐云南类脑
+        - device
+        - 故障树
+    get:
+      summary: 异常故障码同步
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            b0a5a3964ba3d3bf1728c31ef800c175|WEB|968e274605b84b33b740a94e8022aef4
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+        - name: artisan-user-id
+          in: header
+          schema:
+            type: string
+          example: 1d1e140d-e008-4c53-bdc9-72b196a4f79b
+        - name: artisan-user-name
+          in: header
+          schema:
+            type: string
+          example: super
+        - name: artisan-tenant-id
+          in: header
+          schema:
+            type: integer
+          example: 1
+        - name: artisan-curren-roles
+          in: header
+          schema:
+            type: integer
+          example: 1
+      responses:
+        default:
+          description: 异常故障码同步
+          content:
+            application/json:
+              schema:
+                type: object
+      tags:
+        - 大唐云南类脑
+        - 异常告警
+  /ynln/refresh/pointAddComponent:
+    get:
+      summary: 测点更新部件信息
+      parameters:
+        - name: applyChanges
+          in: query
+          schema:
+            type: boolean
+          example: true
+        - name: overwriteExisting
+          in: query
+          schema:
+            type: boolean
+          example: false
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            b0a5a3964ba3d3bf1728c31ef800c175|WEB|968e274605b84b33b740a94e8022aef4
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+      responses: {}
+      tags:
+        - 大唐云南类脑
+        - 异常告警
+  /ynln/refresh/updateFaultTreeField:
+    get:
+      summary: 全量更新故障树参数值
+      parameters:
+        - name: param
+          in: query
+          schema:
+            type: string
+          example: handleStatus
+        - name: value
+          in: query
+          schema:
+            type: string
+          example: 69771adfefeda92d6e749c77
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            b0a5a3964ba3d3bf1728c31ef800c175|WEB|968e274605b84b33b740a94e8022aef4
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+        - name: artisan-user-id
+          in: header
+          schema:
+            type: string
+          example: 1d1e140d-e008-4c53-bdc9-72b196a4f79b
+        - name: artisan-user-name
+          in: header
+          schema:
+            type: string
+          example: super
+        - name: artisan-tenant-id
+          in: header
+          schema:
+            type: integer
+          example: 1
+        - name: artisan-curren-roles
+          in: header
+          schema:
+            type: integer
+          example: 1
+      responses: {}
+      tags:
+        - 大唐云南类脑
+        - 异常告警
+  /alarm/errorDetail:
+    get:
+      summary: 告警详情
+      parameters:
+        - name: id
+          in: query
+          schema:
+            type: integer
+          example: 7123
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            b0a5a3964ba3d3bf1728c31ef800c175|WEB|b1ef8464736246b3a50eeb923e325580
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+      responses: {}
+      tags:
+        - 大唐云南类脑
+        - 异常告警
+  /analyze/low-frequency:
+    post:
+      summary: New Request
+      responses: {}
+      tags:
+        - 大唐云南类脑
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                input_params:
+                  type: object
+                  properties:
+                    origin_sequences:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                        ts_vals:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              time:
+                                type: string
+                              value:
+                                type: integer
+                    fault_timestamp:
+                      type: string
+                    normal:
+                      type: object
+                      properties:
+                        h:
+                          nullable: true
+                        hh:
+                          nullable: true
+                        hhh:
+                          nullable: true
+                        l:
+                          nullable: true
+                        ll:
+                          nullable: true
+                        lll:
+                          nullable: true
+                    before_sec:
+                      type: integer
+                    after_sec:
+                      type: integer
+            example:
+              input_params:
+                origin_sequences:
+                  name: temp
+                  ts_vals:
+                    - time: '2026-12-10 14:20:00'
+                      value: 7
+                    - time: '2026-12-10 14:30:30'
+                      value: 7
+                    - time: '2026-12-10 14:40:30'
+                      value: 7
+                    - time: '2026-12-10 14:50:00'
+                      value: 7
+                    - time: '2026-12-10 15:00:00'
+                      value: 7
+                    - time: '2026-12-10 15:10:00'
+                      value: 7
+                    - time: '2026-12-10 15:20:00'
+                      value: 7
+                    - time: '2026-12-10 15:30:31'
+                      value: 7
+                    - time: '2026-12-10 15:40:00'
+                      value: 7
+                    - time: '2026-12-10 15:50:00'
+                      value: 7
+                    - time: '2026-12-10 16:00:00'
+                      value: 7
+                    - time: '2026-12-10 16:10:30'
+                      value: 7
+                    - time: '2026-12-10 16:20:00'
+                      value: 7
+                    - time: '2026-12-10 16:30:00'
+                      value: 7
+                    - time: '2026-12-10 16:40:00'
+                      value: 7
+                    - time: '2026-12-10 16:50:30'
+                      value: 7
+                    - time: '2026-12-10 17:00:31'
+                      value: 7
+                    - time: '2026-12-10 17:10:31'
+                      value: 7
+                    - time: '2026-12-10 17:20:00'
+                      value: 7
+                    - time: '2026-12-10 17:30:31'
+                      value: 7
+                    - time: '2026-12-10 17:40:00'
+                      value: 6
+                    - time: '2026-12-10 17:50:00'
+                      value: 6
+                    - time: '2026-12-10 18:10:30'
+                      value: 6
+                    - time: '2026-12-10 18:20:30'
+                      value: 6
+                    - time: '2026-12-10 18:30:30'
+                      value: 6
+                    - time: '2026-12-10 18:40:30'
+                      value: 6
+                    - time: '2026-12-10 18:50:00'
+                      value: 6
+                    - time: '2026-12-10 19:00:00'
+                      value: 6
+                    - time: '2026-12-10 19:10:31'
+                      value: 5
+                    - time: '2026-12-10 19:20:00'
+                      value: 5
+                    - time: '2026-12-10 19:30:00'
+                      value: 5
+                    - time: '2026-12-10 19:40:31'
+                      value: 5
+                    - time: '2026-12-10 19:50:00'
+                      value: 5
+                    - time: '2026-12-10 20:00:30'
+                      value: 5
+                    - time: '2026-12-10 20:10:31'
+                      value: 5
+                    - time: '2026-12-10 20:20:30'
+                      value: 5
+                    - time: '2026-12-10 20:30:30'
+                      value: 5
+                    - time: '2026-12-10 20:40:30'
+                      value: 5
+                    - time: '2026-12-10 20:50:00'
+                      value: 5
+                    - time: '2026-12-10 21:00:31'
+                      value: 4
+                    - time: '2026-12-10 21:10:00'
+                      value: 4
+                    - time: '2026-12-10 21:20:31'
+                      value: 4
+                    - time: '2026-12-10 21:30:00'
+                      value: 4
+                    - time: '2026-12-10 21:40:00'
+                      value: 4
+                    - time: '2026-12-10 21:50:31'
+                      value: 4
+                    - time: '2026-12-10 22:01:20'
+                      value: 4
+                    - time: '2026-12-10 22:10:00'
+                      value: 4
+                    - time: '2026-12-10 22:20:00'
+                      value: 4
+                    - time: '2026-12-10 22:30:30'
+                      value: 4
+                    - time: '2026-12-10 22:40:30'
+                      value: 4
+                    - time: '2026-12-10 22:50:31'
+                      value: 4
+                    - time: '2026-12-10 23:00:31'
+                      value: 4
+                    - time: '2026-12-10 23:10:00'
+                      value: 3
+                    - time: '2026-12-10 23:20:00'
+                      value: 3
+                    - time: '2026-12-10 23:30:31'
+                      value: 3
+                    - time: '2026-12-10 23:40:00'
+                      value: 3
+                    - time: '2026-12-10 23:50:00'
+                      value: 3
+                    - time: '2026-12-11 00:00:30'
+                      value: 3
+                    - time: '2026-12-11 00:10:00'
+                      value: 3
+                    - time: '2026-12-11 00:20:30'
+                      value: 3
+                    - time: '2026-12-11 00:30:30'
+                      value: 3
+                    - time: '2026-12-11 00:40:00'
+                      value: 3
+                    - time: '2026-12-11 00:50:00'
+                      value: 3
+                    - time: '2026-12-11 01:00:31'
+                      value: 3
+                    - time: '2026-12-11 01:10:00'
+                      value: 3
+                    - time: '2026-12-11 01:20:31'
+                      value: 2
+                    - time: '2026-12-11 01:30:31'
+                      value: 2
+                    - time: '2026-12-11 01:40:31'
+                      value: 2
+                    - time: '2026-12-11 01:50:31'
+                      value: 2
+                    - time: '2026-12-11 02:07:00'
+                      value: 2
+                    - time: '2026-12-11 02:10:30'
+                      value: 2
+                    - time: '2026-12-11 02:20:00'
+                      value: 2
+                    - time: '2026-12-11 02:30:00'
+                      value: 2
+                    - time: '2026-12-11 02:40:00'
+                      value: 2
+                    - time: '2026-12-11 02:50:31'
+                      value: 2
+                    - time: '2026-12-11 03:00:31'
+                      value: 2
+                    - time: '2026-12-11 03:10:00'
+                      value: 2
+                    - time: '2026-12-11 03:20:31'
+                      value: 2
+                    - time: '2026-12-11 03:30:31'
+                      value: 2
+                    - time: '2026-12-11 03:40:31'
+                      value: 2
+                    - time: '2026-12-11 03:50:31'
+                      value: 2
+                    - time: '2026-12-11 04:00:00'
+                      value: 2
+                    - time: '2026-12-11 04:10:00'
+                      value: 2
+                    - time: '2026-12-11 04:20:00'
+                      value: 2
+                    - time: '2026-12-11 04:30:00'
+                      value: 2
+                    - time: '2026-12-11 04:40:00'
+                      value: 1
+                    - time: '2026-12-11 04:50:30'
+                      value: 1
+                    - time: '2026-12-11 05:00:00'
+                      value: 1
+                    - time: '2026-12-11 05:10:00'
+                      value: 1
+                    - time: '2026-12-11 05:20:31'
+                      value: 1
+                    - time: '2026-12-11 05:30:31'
+                      value: 1
+                    - time: '2026-12-11 05:40:00'
+                      value: 1
+                    - time: '2026-12-11 05:50:31'
+                      value: 1
+                    - time: '2026-12-11 06:01:20'
+                      value: 1
+                    - time: '2026-12-11 06:07:00'
+                      value: 1
+                    - time: '2026-12-11 06:10:00'
+                      value: 1
+                    - time: '2026-12-11 06:20:00'
+                      value: 1
+                    - time: '2026-12-11 06:30:30'
+                      value: 1
+                    - time: '2026-12-11 06:40:30'
+                      value: 1
+                    - time: '2026-12-11 06:50:31'
+                      value: 1
+                    - time: '2026-12-11 07:00:00'
+                      value: 1
+                    - time: '2026-12-11 07:10:31'
+                      value: 1
+                    - time: '2026-12-11 07:20:00'
+                      value: 1
+                    - time: '2026-12-11 07:30:00'
+                      value: 1
+                    - time: '2026-12-11 07:40:31'
+                      value: 1
+                    - time: '2026-12-11 07:50:31'
+                      value: 1
+                    - time: '2026-12-11 08:00:30'
+                      value: 1
+                    - time: '2026-12-11 08:10:30'
+                      value: 1
+                    - time: '2026-12-11 08:20:30'
+                      value: 1
+                    - time: '2026-12-11 08:30:00'
+                      value: 1
+                    - time: '2026-12-11 08:40:30'
+                      value: 1
+                    - time: '2026-12-11 08:50:00'
+                      value: 2
+                    - time: '2026-12-11 09:00:31'
+                      value: 2
+                    - time: '2026-12-11 09:10:00'
+                      value: 2
+                    - time: '2026-12-11 09:20:00'
+                      value: 2
+                    - time: '2026-12-11 09:30:00'
+                      value: 3
+                    - time: '2026-12-11 09:40:31'
+                      value: 3
+                    - time: '2026-12-11 09:50:00'
+                      value: 3
+                    - time: '2026-12-11 10:01:20'
+                      value: 3
+                    - time: '2026-12-11 10:07:00'
+                      value: 3
+                    - time: '2026-12-11 10:10:30'
+                      value: 3
+                    - time: '2026-12-11 10:20:00'
+                      value: 4
+                    - time: '2026-12-11 10:30:30'
+                      value: 4
+                    - time: '2026-12-11 10:40:30'
+                      value: 4
+                    - time: '2026-12-11 10:50:30'
+                      value: 4
+                    - time: '2026-12-11 11:00:00'
+                      value: 4
+                    - time: '2026-12-11 11:10:00'
+                      value: 5
+                    - time: '2026-12-11 11:20:31'
+                      value: 5
+                    - time: '2026-12-11 11:30:00'
+                      value: 5
+                    - time: '2026-12-11 11:40:31'
+                      value: 5
+                    - time: '2026-12-11 11:50:31'
+                      value: 5
+                    - time: '2026-12-11 12:10:00'
+                      value: 5
+                    - time: '2026-12-11 12:20:30'
+                      value: 6
+                    - time: '2026-12-11 12:30:00'
+                      value: 6
+                    - time: '2026-12-11 12:40:00'
+                      value: 6
+                    - time: '2026-12-11 12:50:31'
+                      value: 6
+                    - time: '2026-12-11 13:00:31'
+                      value: 6
+                    - time: '2026-12-11 13:10:31'
+                      value: 6
+                    - time: '2026-12-11 13:20:00'
+                      value: 6
+                    - time: '2026-12-11 13:30:31'
+                      value: 6
+                    - time: '2026-12-11 13:40:31'
+                      value: 7
+                    - time: '2026-12-11 13:50:00'
+                      value: 7
+                    - time: '2026-12-11 14:07:00'
+                      value: 7
+                fault_timestamp: '2026-12-11 02:20:00'
+                normal:
+                  h: null
+                  hh: null
+                  hhh: null
+                  l: null
+                  ll: null
+                  lll: null
+                before_sec: 43200
+                after_sec: 43200
+  /component/listPendingDeviceTree:
+    get:
+      summary: 待添加设备查询
+      parameters:
+        - name: station
+          in: query
+          schema:
+            type: string
+          example: 6a671255f3801e529262a81d1
+      responses:
+        '200':
+          description: 待添加设备查询
+          headers:
+            Transfer-Encoding:
+              schema:
+                type: string
+              example: chunked
+            Date:
+              schema:
+                type: string
+              example: Mon, 10 Aug 2026 09:53:14 GMT
+            Keep-Alive:
+              schema:
+                type: string
+              example: timeout=60
+            Connection:
+              schema:
+                type: string
+              example: keep-alive
+      tags:
+        - 杭氧
+        - 部件
+  /component/addDevice:
+    get:
+      summary: 添加设备
+      parameters:
+        - name: deviceId
+          in: query
+          schema:
+            type: integer
+          example: 12
+      responses: {}
+      tags:
+        - 杭氧
+        - 部件
+  /component/addComponent:
+    post:
+      summary: 添加子部件
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            1d1e140d-e008-4c53-bdc9-72b196a4f79b|WEB|483b4492c8a5486692a6c30e8a9e7a2e
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+      responses:
+        '200':
+          description: 添加子部件
+          headers:
+            Transfer-Encoding:
+              schema:
+                type: string
+              example: chunked
+            Date:
+              schema:
+                type: string
+              example: Tue, 11 Aug 2026 03:23:18 GMT
+            Keep-Alive:
+              schema:
+                type: string
+              example: timeout=60
+            Connection:
+              schema:
+                type: string
+              example: keep-alive
+      tags:
+        - 杭氧
+        - 部件
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bizCode:
+                  type: string
+                payload:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    parentComponent:
+                      type: string
+                    deviceCode:
+                      type: string
+                    deviceName:
+                      type: string
+            example:
+              bizCode: component
+              payload:
+                name: 泵体3
+                parentComponent: 6a758a463aab015beb6e4f35
+                deviceCode: PEA-2330001-0501-0501-0000
+                deviceName: A后备液氧泵
+  /data/deleteById:
+    get:
+      summary: 删除部件
+      parameters:
+        - name: id
+          in: query
+          schema:
+            type: string
+          example: 6a758e863aab015beb6e4f36
+        - name: bizCode
+          in: query
+          schema:
+            type: string
+          example: component
+      responses: {}
+      tags:
+        - 杭氧
+        - 部件
+  /data/update:
+    post:
+      summary: 更新部件
+      responses:
+        '200':
+          description: 更新部件
+          headers:
+            Transfer-Encoding:
+              schema:
+                type: string
+              example: chunked
+            Date:
+              schema:
+                type: string
+              example: Tue, 11 Aug 2026 02:09:54 GMT
+            Keep-Alive:
+              schema:
+                type: string
+              example: timeout=60
+            Connection:
+              schema:
+                type: string
+              example: keep-alive
+      tags:
+        - 杭氧
+        - 部件
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bizCode:
+                  type: string
+                id:
+                  type: string
+                payload:
+                  type: object
+                  properties:
+                    deviceId:
+                      type: integer
+                    deviceName:
+                      type: string
+                    deviceCode:
+                      type: string
+                    name:
+                      type: string
+                    parentComponent:
+                      type: string
+            example:
+              bizCode: component
+              id: 6a79a803547f1531a4c96e22
+              payload:
+                deviceId: 12
+                deviceName: B后备液氧泵
+                deviceCode: PEA-2330001-0501-0502-0000
+                name: 泵aaa
+                parentComponent: 6a7593923aab015beb6e4f38
+  /component/tree:
+    get:
+      summary: 部件树
+      parameters:
+        - name: deviceId
+          in: query
+          schema:
+            type: integer
+          example: 12
+      responses:
+        '200':
+          description: 部件树
+          headers:
+            Server:
+              schema:
+                type: string
+              example: nginx/1.27.4
+            Date:
+              schema:
+                type: string
+              example: Wed, 12 Aug 2026 06:55:23 GMT
+            Transfer-Encoding:
+              schema:
+                type: string
+              example: chunked
+            Connection:
+              schema:
+                type: string
+              example: keep-alive
+      tags:
+        - 杭氧
+        - 部件
+  /component/listDeviceTreeByStation:
+    get:
+      summary: 公司部件树
+      parameters:
+        - name: station
+          in: query
+          schema:
+            type: string
+          example: 69427a0d57bc094ce75e82c1
+      responses:
+        '200':
+          description: 公司部件树
+          headers:
+            Transfer-Encoding:
+              schema:
+                type: string
+              example: chunked
+            Date:
+              schema:
+                type: string
+              example: Mon, 10 Aug 2026 09:49:57 GMT
+            Keep-Alive:
+              schema:
+                type: string
+              example: timeout=60
+            Connection:
+              schema:
+                type: string
+              example: keep-alive
+      tags:
+        - 杭氧
+        - 部件
+  /component/page:
+    post:
+      summary: 子部件分页查询
+      parameters:
+        - name: deviceId
+          in: query
+          schema:
+            type: integer
+          example: 11
+      responses:
+        '200':
+          description: 子部件分页查询
+          headers:
+            Transfer-Encoding:
+              schema:
+                type: string
+              example: chunked
+            Date:
+              schema:
+                type: string
+              example: Mon, 10 Aug 2026 09:37:46 GMT
+            Keep-Alive:
+              schema:
+                type: string
+              example: timeout=60
+            Connection:
+              schema:
+                type: string
+              example: keep-alive
+      tags:
+        - 杭氧
+        - 部件
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bizCode:
+                  type: string
+                pageIndex:
+                  type: integer
+                pageSize:
+                  type: integer
+                filters:
+                  type: object
+                  properties:
+                    parentComponent:
+                      type: string
+            example:
+              bizCode: component
+              pageIndex: 1
+              pageSize: 10
+              filters:
+                parentComponent: 6a758a463aab015beb6e4f35
+  /component/listFirstLevelComponentAndPoints:
+    get:
+      summary: 设备部件测点树查询
+      parameters:
+        - name: deviceId
+          in: query
+          schema:
+            type: integer
+          example: 12
+      responses:
+        '200':
+          description: 设备部件测点树查询
+          headers:
+            Server:
+              schema:
+                type: string
+              example: nginx/1.27.4
+            Date:
+              schema:
+                type: string
+              example: Wed, 12 Aug 2026 01:29:47 GMT
+            Transfer-Encoding:
+              schema:
+                type: string
+              example: chunked
+            Connection:
+              schema:
+                type: string
+              example: keep-alive
+      tags:
+        - 杭氧
+        - 部件
+  /component/exportComponentExcelTemplate:
+    get:
+      summary: 部件导入模板下载
+      responses:
+        '200':
+          description: 部件导入模板下载
+          headers:
+            Transfer-Encoding:
+              schema:
+                type: string
+              example: chunked
+            Date:
+              schema:
+                type: string
+              example: Mon, 10 Aug 2026 09:57:53 GMT
+            Keep-Alive:
+              schema:
+                type: string
+              example: timeout=60
+            Connection:
+              schema:
+                type: string
+              example: keep-alive
+      tags:
+        - 杭氧
+        - 部件
+  /component/importComponentExcel:
+    post:
+      summary: 部件导入
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            1d1e140d-e008-4c53-bdc9-72b196a4f79b|WEB|6d30f77caa9d46c5963d59b3e57a3cc7
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+        - name: artisan-user-id
+          in: header
+          schema:
+            type: string
+          example: 1d1e140d-e008-4c53-bdc9-72b196a4f79b
+        - name: artisan-tenant-id
+          in: header
+          schema:
+            type: integer
+          example: 1
+        - name: artisan-current-roles
+          in: header
+          schema:
+            type: integer
+          example: 1
+      responses: {}
+      tags:
+        - 杭氧
+        - 部件
+  /data/hn/importPointManageExcel:
+    post:
+      summary: 测点导入
+      responses: {}
+      tags:
+        - 杭氧
+        - 设备测点
+  /data/hn/saveOrUpdatePoint:
+    post:
+      summary: 保存或更新测点
+      responses: {}
+      tags:
+        - 杭氧
+        - 设备测点
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload:
+                  type: object
+                  properties:
+                    deviceCode:
+                      type: string
+                    deviceId:
+                      type: integer
+                    deviceName:
+                      type: string
+                    stationId:
+                      type: string
+                    type:
+                      type: string
+                    pointCode:
+                      type: string
+                    pointName:
+                      type: string
+                    component:
+                      type: string
+                    pointType:
+                      type: string
+                    unit:
+                      type: string
+                    dotNumberId:
+                      type: string
+                    domainType:
+                      type: string
+                    dataSourceType:
+                      type: string
+                bizCode:
+                  type: string
+            example:
+              payload:
+                deviceCode: PEA-2330001-0501-0502-0000
+                deviceId: 12
+                deviceName: B后备液氧泵
+                stationId: 69427a0d57bc094ce75e82c1
+                type: ''
+                pointCode: b
+                pointName: b
+                component: 6a759cec1606183ed43627e7
+                pointType: 68d9f1ee9061d76db0338d51
+                unit: ''
+                dotNumberId: ''
+                domainType: 696d95b60fcc72461ade82ff
+                dataSourceType: 6968adeff1b78d10827fa53d
+              bizCode: point_management
+  /digital-artisan-device/dynamic/data/hn/vectorizeAllPoints:
+    get:
+      summary: 全量测点向量化
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            1d1e140d-e008-4c53-bdc9-72b196a4f79b|WEB|5dc03c4cc04742b8a5d8255a03068d23
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+      responses: {}
+      tags:
+        - 杭氧
+        - 设备测点
+  /digital-artisan-device/dynamic/data/hn/vectorSearchPoints:
+    post:
+      summary: 测点检索
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            1d1e140d-e008-4c53-bdc9-72b196a4f79b|WEB|da8c89b975ae41f197cefff2a6741016
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+        - name: artisan-user-id
+          in: header
+          schema:
+            type: string
+          example: 1d1e140d-e008-4c53-bdc9-72b196a4f79b
+        - name: artisan-tenant-id
+          in: header
+          schema:
+            type: integer
+          example: 1
+        - name: artisan-current-roles
+          in: header
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '200':
+          description: 测点检索
+          headers:
+            Server:
+              schema:
+                type: string
+              example: nginx/1.27.4
+            Date:
+              schema:
+                type: string
+              example: Wed, 26 Aug 2026 09:12:27 GMT
+            Transfer-Encoding:
+              schema:
+                type: string
+              example: chunked
+            Connection:
+              schema:
+                type: string
+              example: keep-alive
+      tags:
+        - 杭氧
+        - 设备测点
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                unitName:
+                  type: string
+                pointType:
+                  type: string
+                domainType:
+                  type: string
+                deviceName:
+                  type: string
+                points:
+                  type: array
+                  items:
+                    type: string
+                topK:
+                  type: integer
+                score:
+                  type: number
+            example:
+              unitName: 空分40000
+              pointType: ''
+              domainType: 时域
+              deviceName: A冷却塔风机
+              points:
+                - x振动速度
+              topK: 6
+              score: 0.1
+  /measure_point/_count:
+    get:
+      summary: 测点es查询
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: '{{basic_auth}}'
+      responses: {}
+      tags:
+        - 杭氧
+        - 设备测点
+  /profile/selectedPoints/running/data:
+    post:
+      summary: 测点运行数据
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            1d1e140d-e008-4c53-bdc9-72b196a4f79b|WEB|15bb641209184e429f827aee26edd01c
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+        - name: artisan-user-id
+          in: header
+          schema:
+            type: string
+          example: 1d1e140d-e008-4c53-bdc9-72b196a4f79b
+        - name: artisan-user-name
+          in: header
+          schema:
+            type: string
+          example: super
+        - name: artisan-tenant-id
+          in: header
+          schema:
+            type: integer
+          example: 1
+        - name: artisan-current-roles
+          in: header
+          schema:
+            type: integer
+          example: 1
+      responses: {}
+      tags:
+        - 杭氧
+        - 设备测点
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bizCode:
+                  type: string
+                pointIds:
+                  type: array
+                  items:
+                    type: string
+                beginTime:
+                  type: string
+                endTime:
+                  type: string
+            example:
+              bizCode: point_management
+              pointIds:
+                - 6a952cee60fc8e79744f5abb
+              beginTime: '2026-08-21 09:46:44'
+              endTime: '2026-08-21 10:46:44'
+  /data/hn/searchPointByStation:
+    get:
+      summary: 查询指定公司下测点
+      parameters:
+        - name: station
+          in: query
+          description: 非必填
+          schema:
+            type: string
+          example: 69427a0d57bc094ce75e82c1
+      responses:
+        '200':
+          description: 查询指定公司下测点
+          headers:
+            Transfer-Encoding:
+              schema:
+                type: string
+              example: chunked
+            Date:
+              schema:
+                type: string
+              example: Tue, 25 Aug 2026 08:27:28 GMT
+            Keep-Alive:
+              schema:
+                type: string
+              example: timeout=60
+            Connection:
+              schema:
+                type: string
+              example: keep-alive
+      tags:
+        - 杭氧
+        - 设备测点
+  /findRunningData:
+    post:
+      summary: 诊断测点运行数据直接查询
+      parameters:
+        - name: artian-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            1d1e140d-e008-4c53-bdc9-72b196a4f79b|WEB|109a3e5a39cc4633bc7846ad312c8fb2
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+        - name: artisan-user-id
+          in: header
+          schema:
+            type: string
+          example: 1d1e140d-e008-4c53-bdc9-72b196a4f79b
+        - name: artisan-user-name
+          in: header
+          schema:
+            type: string
+          example: super
+        - name: artisan-tenant-id
+          in: header
+          schema:
+            type: integer
+          example: 1
+        - name: artisan-current-roles
+          in: header
+          schema:
+            type: integer
+          example: 1
+      responses: {}
+      tags:
+        - 杭氧
+        - 设备测点
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dataSourceType:
+                  type: string
+                domainType:
+                  type: string
+                dataNo:
+                  type: string
+                beginTime:
+                  type: string
+                endTime:
+                  type: string
+                alarmTime:
+                  type: string
+            example:
+              dataSourceType: 工业智能
+              domainType: 频域
+              dataNo: N1DCS.XHB02A005.PNT
+              beginTime: ''
+              endTime: ''
+              alarmTime: '2026-10-29 19:10:26'
+  /profile/wave/running/data:
+    get:
+      summary: 频域测点数据及解读查询
+      parameters:
+        - name: dataTimestamp
+          in: query
+          schema:
+            type: integer
+          example: 1788508419913
+        - name: pointCode
+          in: query
+          schema:
+            type: string
+          example: VI3052A
+        - name: dataType
+          in: query
+          schema:
+            type: string
+          example: xlfreqASpeed
+        - name: dataSourceType
+          in: query
+          schema:
+            type: string
+          example: 6968adeff1b78d10827fa53a
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            1d1e140d-e008-4c53-bdc9-72b196a4f79b|WEB|276c76ed8ad44e6f9d8ac68d7392770c
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+        - name: artisan-user-id
+          in: header
+          schema:
+            type: string
+          example: 1d1e140d-e008-4c53-bdc9-72b196a4f79b
+        - name: artisan-user-name
+          in: header
+          schema:
+            type: string
+          example: super
+        - name: artisan-tenant-id
+          in: header
+          schema:
+            type: integer
+          example: 1
+        - name: artisan-current-roles
+          in: header
+          schema:
+            type: integer
+          example: 1
+      responses: {}
+      tags:
+        - 杭氧
+        - 设备测点
+  /device/profile/selectedPoints/running/data:
+    post:
+      summary: 实时测点运行数据查询
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            1d1e140d-e008-4c53-bdc9-72b196a4f79b|WEB|61ad9241d89345cc82a34f7988d9c77d
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+        - name: artisan-user-id
+          in: header
+          schema:
+            type: string
+          example: 1d1e140d-e008-4c53-bdc9-72b196a4f79b
+        - name: artisan-user-name
+          in: header
+          schema:
+            type: string
+          example: super
+        - name: artisan-tenant-id
+          in: header
+          schema:
+            type: integer
+          example: 1
+        - name: artisan-curren-roles
+          in: header
+          schema:
+            type: integer
+          example: 1
+      responses: {}
+      tags:
+        - 杭氧
+        - 设备测点
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bizCode:
+                  type: string
+                deviceId:
+                  type: integer
+                pointIds:
+                  type: array
+                  items:
+                    type: string
+                beginTime:
+                  type: string
+                endTime:
+                  type: string
+            example:
+              bizCode: point_management
+              deviceId: 11
+              pointIds:
+                - 6b04eed8a94a4c523d65f86b
+              beginTime: '2026-12-01 11:42:10'
+              endTime: '2026-12-04 11:42:10'
+  /new_retrieval_index/_search:
+    get:
+      summary: 文件es集合查询
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: '{{basic_auth}}'
+      responses: {}
+      tags:
+        - 杭氧
+        - 文件
+  /_count:
+    post:
+      summary: es检索
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: '{{basic_auth}}'
+      responses: {}
+      tags:
+        - 杭氧
+        - 文件
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                query:
+                  type: object
+                  properties:
+                    match_all:
+                      type: object
+            example:
+              query:
+                match_all: {}
+  /es/fileToEs:
+    get:
+      summary: 文件es全量保存
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            1d1e140d-e008-4c53-bdc9-72b196a4f79b|WEB|e4f5fb3d42534f0190a62ad9c8f0171f
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+      responses: {}
+      tags:
+        - 杭氧
+        - 文件
+  /embedding:
+    post:
+      summary: 文本向量化
+      responses: {}
+      tags:
+        - 杭氧
+        - 工具接口
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+            example:
+              text: 你好
+  /queryBatchDeviceData:
+    get:
+      summary: 多设备信息查询
+      parameters:
+        - name: deviceTag
+          in: query
+          schema:
+            type: string
+          example: PEA-2330001-0501-0501-0000,PEA-2330001-0501-0502-0000
+      responses: {}
+      tags:
+        - 杭氧
+        - 设备信息
+  /queryAllDeviceMarkdownTable:
+    get:
+      summary: 所有设备表格
+      responses: {}
+      tags:
+        - 杭氧
+        - 设备信息
+  /queryDeviceDataList:
+    get:
+      summary: 指定公司下设备列表
+      parameters:
+        - name: station
+          in: query
+          description: 非必填
+          schema:
+            type: string
+          example: 69427a0d57bc094ce75e82c1
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            9df9b80c9241b25b0f88021710d5a781|WEB|f6ce85b29a3f4be382c274e6785629ce
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+      responses:
+        '200':
+          description: 设备列表
+          headers:
+            Server:
+              schema:
+                type: string
+              example: nginx/1.27.4
+            Date:
+              schema:
+                type: string
+              example: Tue, 25 Aug 2026 09:12:13 GMT
+            Transfer-Encoding:
+              schema:
+                type: string
+              example: chunked
+            Connection:
+              schema:
+                type: string
+              example: keep-alive
+      tags:
+        - 杭氧
+        - 设备信息
+  /turn/queryAllDeviceMarkdownTable:
+    get:
+      summary: 全量设备查询
+      responses: {}
+      tags:
+        - 杭氧
+        - 设备信息
+  /analyze/high-frequency:
+    post:
+      summary: 高频解读
+      responses: {}
+      tags:
+        - 杭氧
+        - 数据解读
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: array
+                  items:
+                    type: number
+                params:
+                  type: object
+                  properties:
+                    signal_type:
+                      type: string
+                    fs:
+                      type: number
+                    rpm:
+                      type: number
+                    nums_fans:
+                      nullable: true
+                    fault_frequencies:
+                      type: object
+                      properties:
+                        内圈故障频率:
+                          type: integer
+                        外圈故障频率:
+                          type: integer
+                        保持架故障频率:
+                          type: integer
+            example:
+              data:
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+                - 0.00003771307319402695
+              params:
+                signal_type: velocity
+                fs: 128.1
+                rpm: 867.2
+                nums_fans: null
+                fault_frequencies:
+                  内圈故障频率: 50
+                  外圈故障频率: 30
+                  保持架故障频率: 10
+  /data/hn/listMaintenanceDataByDeviceTags:
+    post:
+      summary: 多设备检维修查询
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            1d1e140d-e008-4c53-bdc9-72b196a4f79b|WEB|87794f852b734eb2a431c88d41071922
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+      responses: {}
+      tags:
+        - 杭氧
+        - 动态表通用接口
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                deviceTag:
+                  type: string
+                startTime:
+                  type: string
+                endTime:
+                  type: string
+            example:
+              deviceTag: PEA-2330001-0501-0501-0000
+              startTime: '2026-06-01 09:46:44'
+              endTime: '2026-08-21 10:46:44'
+  /data/listNameByBizCode:
+    post:
+      summary: 下拉框
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            1d1e140d-e008-4c53-bdc9-72b196a4f79b|WEB|6d30f77caa9d46c5963d59b3e57a3cc7
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+        - name: artisan-user-id
+          in: header
+          schema:
+            type: string
+          example: 1d1e140d-e008-4c53-bdc9-72b196a4f79b
+        - name: artisan-tenant-id
+          in: header
+          schema:
+            type: integer
+          example: 1
+        - name: artisan-current-roles
+          in: header
+          schema:
+            type: integer
+          example: 1
+      responses: {}
+      tags:
+        - 杭氧
+        - 动态表通用接口
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bizCode:
+                  type: string
+            example:
+              bizCode: station
+  /data/hn/pointAlertStatistics:
+    post:
+      summary: 超限查询
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            1d1e140d-e008-4c53-bdc9-72b196a4f79b|WEB|d2da3b385a004ee5b356fa5fe3b3e075
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+      responses: {}
+      tags:
+        - 杭氧
+        - 数据问答
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dotNumberId:
+                  type: string
+                unit:
+                  type: string
+                runningList:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      time:
+                        type: string
+                      value:
+                        type: string
+                        format: utc-millisec
+            example:
+              dotNumberId: 6a7154ad8c961762e5df781b
+              unit: ''
+              runningList:
+                - time: 2026-01-01 12：00:00
+                  value: '10'
+  /data/importExcel:
+    post:
+      summary: 通用点位导入
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            1d1e140d-e008-4c53-bdc9-72b196a4f79b|WEB|6d30f77caa9d46c5963d59b3e57a3cc7
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+        - name: artisan-user-id
+          in: header
+          schema:
+            type: string
+          example: 1d1e140d-e008-4c53-bdc9-72b196a4f79b
+        - name: artisan-tenant-id
+          in: header
+          schema:
+            type: integer
+          example: 1
+        - name: artisan-current-roles
+          in: header
+          schema:
+            type: integer
+          example: 1
+      responses: {}
+      tags:
+        - 杭氧
+        - 数据导入
+  /data/hn/importFaultTreeExcel:
+    post:
+      summary: 故障树导入
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            9df9b80c9241b25b0f88021710d5a781|WEB|81ded797d5d7491d982f6b72df59a950
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+        - name: artisan-user-id
+          in: header
+          schema:
+            type: string
+          example: 9df9b80c9241b25b0f88021710d5a781
+        - name: artisan-tenant-id
+          in: header
+          schema:
+            type: integer
+          example: 1
+        - name: artisan-current-roles
+          in: header
+          schema:
+            type: integer
+          example: 13
+      responses: {}
+      tags:
+        - 杭氧
+        - 数据导入
+  /data/hn/importFaultModelExcel:
+    post:
+      summary: 故障模式导入
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            9df9b80c9241b25b0f88021710d5a781|WEB|81ded797d5d7491d982f6b72df59a950
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+        - name: artisan-user-id
+          in: header
+          schema:
+            type: string
+          example: 9df9b80c9241b25b0f88021710d5a781
+        - name: artisan-tenant-id
+          in: header
+          schema:
+            type: integer
+          example: 1
+        - name: artisan-current-roles
+          in: header
+          schema:
+            type: integer
+          example: 13
+      responses: {}
+      tags:
+        - 杭氧
+        - 数据导入
+  /data/importFaultCaseExcel:
+    post:
+      summary: 故障案例导入
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            9df9b80c9241b25b0f88021710d5a781|WEB|81ded797d5d7491d982f6b72df59a950
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+        - name: artisan-user-id
+          in: header
+          schema:
+            type: string
+          example: 9df9b80c9241b25b0f88021710d5a781
+        - name: artisan-tenant-id
+          in: header
+          schema:
+            type: integer
+          example: 1
+        - name: artisan-current-roles
+          in: header
+          schema:
+            type: integer
+          example: 13
+      responses: {}
+      tags:
+        - 杭氧
+        - 数据导入
+  /data/queryFaultCaseEs:
+    post:
+      summary: 推荐案例
+      parameters:
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            1d1e140d-e008-4c53-bdc9-72b196a4f79b|WEB|8870a80def2c494ea39efea958920df5
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+        - name: artisan-user-id
+          in: header
+          schema:
+            type: string
+          example: 1d1e140d-e008-4c53-bdc9-72b196a4f79b
+        - name: artisan-tenant-id
+          in: header
+          schema:
+            type: integer
+          example: 1
+        - name: artisan-current-roles
+          in: header
+          schema:
+            type: integer
+          example: 1
+      responses: {}
+      tags:
+        - 杭氧
+        - 异常列表
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                unitName:
+                  type: string
+                pointType:
+                  type: string
+                dataSourceType:
+                  type: string
+                deviceName:
+                  type: string
+                points:
+                  type: array
+                  items:
+                    type: string
+                topK:
+                  type: integer
+                score:
+                  type: number
+            example:
+              unitName: ''
+              pointType: 模拟量
+              dataSourceType: SIS
+              deviceName: ''
+              points:
+                - 电机负荷端X方向振动加速度
+              topK: 6
+              score: 0.5
+  /alarmAnalyze:
+    get:
+      summary: 异常诊断
+      parameters:
+        - name: id
+          in: query
+          schema:
+            type: integer
+          example: 4
+        - name: artisan-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            1d1e140d-e008-4c53-bdc9-72b196a4f79b|WEB|8870a80def2c494ea39efea958920df5
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+        - name: artisan-user-id
+          in: header
+          schema:
+            type: string
+          example: 1d1e140d-e008-4c53-bdc9-72b196a4f79b
+        - name: artisan-tenant-id
+          in: header
+          schema:
+            type: integer
+          example: 1
+        - name: artisan-current-roles
+          in: header
+          schema:
+            type: integer
+          example: 1
+      responses: {}
+      tags:
+        - 杭氧
+        - 异常列表
+  /detail:
+    get:
+      summary: '{{device}}alarm/detail'
+      parameters:
+        - name: id
+          in: query
+          schema:
+            type: integer
+          example: 67044
+      responses: {}
+      tags:
+        - 杭氧
+        - 异常列表
+  /v2/ai_search/web_search:
+    post:
+      summary: 百度搜索
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: '{{bearer_token}}'
+      responses: {}
+      tags:
+        - 杭氧
+        - 联网检索
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                messages:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      content:
+                        type: string
+                      role:
+                        type: string
+                search_source:
+                  type: string
+                resource_type_filter:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                      top_k:
+                        type: integer
+                search_filter:
+                  type: object
+                  properties:
+                    match:
+                      type: object
+                      properties:
+                        site:
+                          type: array
+                          items: {}
+                search_recency_filter:
+                  type: string
+            example:
+              messages:
+                - content: 北京有哪些旅游景区
+                  role: user
+              search_source: baidu_search_v2
+              resource_type_filter:
+                - type: web
+                  top_k: 5
+              search_filter:
+                match:
+                  site: []
+              search_recency_filter: year
+  /SearchPro:
+    post:
+      summary: 腾讯云-元宝搜索
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: '{{bearer_token_1dvk}}'
+      responses: {}
+      tags:
+        - 杭氧
+        - 联网检索
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                Query:
+                  type: string
+                Freshness:
+                  type: string
+                Cnt:
+                  type: integer
+            example:
+              Query: 北京有哪些旅游景区
+              Freshness: 2026-07-30,2026-08-01
+              Cnt: 10
+  /v1/web-search:
+    post:
+      summary: 博查
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: '{{bearer_token_0wm6}}'
+      responses: {}
+      tags:
+        - 杭氧
+        - 联网检索
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                query:
+                  type: string
+                freshness:
+                  type: string
+                  format: date
+                count:
+                  type: integer
+                summary:
+                  type: boolean
+            example:
+              query: 北京有哪些旅游景区
+              freshness: '2026-11-10'
+              count: 1
+              summary: true
+  /search/unified:
+    post:
+      summary: 阿里云-CleverSee
+      parameters:
+        - name: Authorization
+          in: header
+          schema:
+            type: string
+          example: '{{bearer_token}}'
+      responses: {}
+      tags:
+        - 杭氧
+        - 联网检索
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+            example: "{\r\n    \"query\": \"今天几号\",\r\n    \"engineType\": \"CNLiteBasic\", // 智能版：CNAuto\r\n    \"contents\": {\r\n        \"rerankScore\": true,\r\n        \"mainText\": true,\r\n        \"markdownText\": false,\r\n        \"richMainBody\": false,\r\n        \"summary\": false\r\n    },\r\n    \"advancedParams\": {\r\n        \"numResults\": \"3\"\r\n    }\r\n}"
+  /stream:
+    post:
+      summary: 问答
+      parameters:
+        - name: artian-token
+          in: header
+          schema:
+            type: string
+          example: >-
+            1d1e140d-e008-4c53-bdc9-72b196a4f79b|WEB|fa2fe2cfeee142aa97453993fb2fb228
+        - name: artisan-source
+          in: header
+          schema:
+            type: string
+          example: WEB
+        - name: artisan-user-id
+          in: header
+          schema:
+            type: string
+          example: 1d1e140d-e008-4c53-bdc9-72b196a4f79b
+        - name: artisan-user-name
+          in: header
+          schema:
+            type: string
+          example: super
+        - name: artisan-tenant-id
+          in: header
+          schema:
+            type: integer
+          example: 1
+        - name: artisan-current-roles
+          in: header
+          schema:
+            type: integer
+          example: 1
+      responses: {}
+      tags:
+        - 杭氧
+        - 联网检索
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                conversationId:
+                  type: string
+                question:
+                  type: string
+                assistantId:
+                  type: integer
+                image:
+                  type: string
+                requestId:
+                  type: string
+                commonModelId:
+                  type: string
+                docIds:
+                  type: array
+                  items: {}
+                showFile:
+                  type: integer
+                webSearchEnabled:
+                  type: boolean
+            example:
+              conversationId: 63d8501b-46ec-43c1-8841-c19068832f45
+              question: 合肥今日天气
+              assistantId: 14
+              image: ''
+              requestId: 03982dbf-60af-433d-92ed-86889e461ed7
+              commonModelId: ''
+              docIds: []
+              showFile: 0
+              webSearchEnabled: true
