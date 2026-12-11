@@ -10,7 +10,7 @@ navigation:
   - api: item
     specs:
       - type: openapi
-        path: openapi.yml
+        path: openapi.yaml
     slug: item
     flattened: false
 colors:
