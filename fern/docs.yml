@@ -8,9 +8,6 @@ layout:
   page-width: full
 navigation:
   - api: item
-    specs:
-      - type: openapi
-        path: openapi.yaml
     slug: item
     flattened: false
 colors:
