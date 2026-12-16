@@ -2,5 +2,5 @@
 
 api:
   specs:
-    - openapi: openapi.json
+    - openapi: index.json
     - asyncapi: ../../asyncapi.yaml
