@@ -3,4 +3,4 @@
 api:
   specs:
     - openapi: openapi.json
-    - asyncapi: /fern/asyncapi.yaml
+    - asyncapi: .../asyncapi.yaml
